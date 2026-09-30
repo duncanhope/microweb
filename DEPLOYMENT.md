@@ -153,6 +153,9 @@ dokku config:set --no-restart microweb MEMCACHE_HOST=dokku-memcached-microweb-me
 dokku config:set --no-restart microweb CLIENT_SECRET=123456
 # use single quotes if you have special chars!
 dokku config:set --no-restart microweb SECRET_KEY='!aoeui12345'
+# Optional: a Thunderforest tile key turns on the event maps' OpenCycleMap and
+# Landscape layers. Without one the maps offer OpenStreetMap's standard tiles.
+# dokku config:set --no-restart microweb THUNDERFOREST_API_KEY=abc123
 # Optional: the Bootstrap 5 preview is on by default. To switch it off, so every
 # page renders Bootstrap 3 whatever visitors ask for (also 0, no or off):
 # dokku config:set microweb BS5_PREVIEW=false
