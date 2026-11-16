@@ -8,7 +8,7 @@ from core.api.exceptions import APIException
 from core.api.resources import is_ip_address
 from core.api.resources import Site
 from core.api.resources import WhoAmI
-from django.template import loader
+from core.framework import get_template
 
 logger = logging.getLogger('core.middleware.context')
 
@@ -64,5 +64,5 @@ class ContextMiddleware:
                 logger.warning('Rejecting unresolved host %s: %s' % (request.get_host(), str(e)))
                 # A mistyped custom domain: the plain Not Found page, with no
                 # Site to dress it, since the host has none.
-                return HttpResponseNotFound(loader.get_template('404.html').render({}, request))
+                return HttpResponseNotFound(get_template(request, '404.html').render({}, request))
             raise

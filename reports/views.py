@@ -3,7 +3,7 @@ from core.api import fetch
 from django.conf import settings
 from django.http import JsonResponse
 from django.http import HttpResponseRedirect
-from django.shortcuts import render
+from core.framework import render
 from django.urls import reverse
 from django.views.decorators.cache import cache_control
 from django.views.decorators.http import require_http_methods, require_safe
