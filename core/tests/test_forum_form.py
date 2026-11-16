@@ -1,10 +1,12 @@
-"""Forms that told editing from creating with {% if form.id > 0 %}.
+"""Bootstrap 3 forms that told editing from creating with {% if form.id > 0 %}.
 Comparing a BoundField with an int raises on Python 3, and {% if %} reads
 that as false, so the forum form always said "Create a forum" and hid the
 reason for editing (and with it the error when the reason was missing), and
 the event form said "Post an event" when editing and never checked the
 reason before posting. The views now say so with state_edit, as the
-conversation and event forms already did elsewhere."""
+conversation and event forms already did elsewhere.
+
+The Bootstrap 5 forum form is checked in test_bs5_admin.py."""
 import re
 from unittest import mock
 
