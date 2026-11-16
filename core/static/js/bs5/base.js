@@ -82,8 +82,8 @@ export function shortNumber(num, digits = 2) {
   return trim(num.toFixed(digits));
 }
 
-for (let el of document.querySelectorAll('span[stat]')) {
-  const num = parseInt(el.getAttribute('stat'), 10);
+for (let el of document.querySelectorAll('span[data-stat]')) {
+  const num = parseInt(el.dataset.stat, 10);
   if (!(num >= 1000)) continue;
   // The tooltip is the whole stat, such as "1,008 comments".
   const tooltip = el.parentElement.textContent.replace(/\s+/g, ' ').trim();

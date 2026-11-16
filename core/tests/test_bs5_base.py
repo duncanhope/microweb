@@ -4,6 +4,7 @@ from django.test import SimpleTestCase
 
 from core.templatetags.site_branding import rgb_triple
 from core.tests.helpers import make_site, make_user
+from core.tests.html import parse
 
 PAGE = '{% extends "base.html" %}{% block content %}<p>page content</p>{% endblock %}' \
        '{% block sidebar %}<p>sidebar content</p>{% endblock %}'
@@ -146,3 +147,16 @@ class RgbTripleTests(SimpleTestCase):
         for value in (None, '', 'blue', '#12345', 'rgb(1, 2, 3)', '#4082c3; color: red'):
             with self.subTest(value=value):
                 self.assertEqual(rgb_triple(value), '')
+
+
+class IsoDatetimeTests(SimpleTestCase):
+
+    def test_to_the_second(self):
+        import datetime
+        from core.templatetags.iso_datetime import iso_datetime
+        utc = datetime.timezone.utc
+        self.assertEqual(iso_datetime(datetime.datetime(2026, 12, 20, 12, 14, 28, 84967, tzinfo=utc)),
+                         '2026-12-20T12:14:28+00:00')
+        self.assertEqual(iso_datetime(datetime.datetime(2026, 9, 20, 9, 0)), '2026-09-20T09:00:00')
+        self.assertEqual(iso_datetime(datetime.date(2026, 9, 20)), '2026-09-20')
+        self.assertEqual(iso_datetime(None), '')
