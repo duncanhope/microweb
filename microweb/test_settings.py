@@ -48,6 +48,7 @@ TEMPLATES = [
             'context_processors': [
                 'django.template.context_processors.request',
                 'django.template.context_processors.static',
+                'core.context_processors.bs5_preview',
             ],
         },
     },
