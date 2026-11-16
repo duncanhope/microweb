@@ -276,9 +276,21 @@ class Bs5ProfilesTests(SimpleTestCase):
         self.assertIn('<label for="send_email_2">When a comment of yours is replied to</label>', html)
         self.assertIn('<script type="module" src="/static/js/bs5/updateSettings.js">', html)
 
-    # The member preview link ----------------------------------------------------
+    # The member preview links ---------------------------------------------------
 
     def test_bootstrap_5_footer_goes_back_to_the_classic_design(self):
         html = self.render('profiles.html', path='/profiles/?top=true&offset=25&bs=5',
                            content=people(), alphabet='abc')
         self.assertIn('<a href="?top=true&amp;offset=25&amp;bs=3" rel="nofollow">Back to the classic design</a>', html)
+
+    def test_bootstrap_3_footer_offers_members_the_new_design(self):
+        template = engines['django'].get_template('base.html')
+        request = RequestFactory().get('/profiles/?top=true')
+        context = {'site': make_site(), 'user': None}
+        self.assertNotIn('Try the new design', template.render(context, request))
+        user = make_user()
+        user.meta = SimpleNamespace(stats={'unreadHuddles': 0}, links={})
+        html = template.render(dict(context, user=user), request)
+        self.assertIn('<a href="?top=true&amp;bs=5" rel="nofollow">Try the new design (beta)</a>', html)
+        with self.settings(BS5_PREVIEW=False):
+            self.assertNotIn('Try the new design', template.render(dict(context, user=user), request))

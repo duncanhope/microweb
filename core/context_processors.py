@@ -1,4 +1,7 @@
-"""Template context for the Bootstrap 5 engine (settings.TEMPLATES, NAME 'bs5')."""
+"""Template context: the Color mode for the Bootstrap 5 engine (settings.TEMPLATES,
+NAME 'bs5'), and whether the preview is on for the Bootstrap 3 one."""
+from django.conf import settings
+
 from core.middleware.context import color_mode as cookie_color_mode
 
 # (value, name, icon) of each Color mode in core.middleware.context.COLOR_MODES,
@@ -22,3 +25,8 @@ def color_mode(request):
             for value, name, icon in COLOR_MODE_CHOICES
         ],
     }
+
+
+def bs5_preview(request):
+    """Whether the Bootstrap 5 preview is switched on (`bs5_preview`)."""
+    return {'bs5_preview': settings.BS5_PREVIEW}
