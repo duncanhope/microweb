@@ -3,7 +3,8 @@
 A page renders on Bootstrap 5 only when the visitor asks for it (``?bs=5``,
 remembered in the ``bs`` cookie) and the page's own template exists in
 ``settings.BS5_TEMPLATE_DIR``. Every other page, and every visitor without
-the cookie, gets Bootstrap 3 exactly as before. Inside a Bootstrap 5 page,
+the cookie, gets Bootstrap 3 exactly as before; ``settings.BS5_PREVIEW`` set
+to False switches the whole preview off. Inside a Bootstrap 5 page,
 includes and inclusion tags resolve in the Bootstrap 5 tree first and fall
 back to the Bootstrap 3 template of the same name.
 
@@ -23,6 +24,8 @@ COOKIE_MAX_AGE = 60 * 60 * 24 * 365
 
 
 def wants_bs5(request):
+    if not settings.BS5_PREVIEW:
+        return False
     return (request.GET.get(COOKIE) or request.COOKIES.get(COOKIE)) == '5'
 
 
@@ -44,7 +47,7 @@ def render(request, template_name, context=None, content_type=None, status=None,
         using = engine_for(request, template_name)
     response = django_render(request, template_name, context, content_type, status, using)
     choice = request.GET.get(COOKIE)
-    if choice in ('3', '5'):
+    if choice in ('3', '5') and settings.BS5_PREVIEW:
         response.set_cookie(COOKIE, choice, max_age=COOKIE_MAX_AGE, samesite='Lax',
                             secure=request.is_secure(), httponly=True)
     return response

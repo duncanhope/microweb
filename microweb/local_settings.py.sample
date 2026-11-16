@@ -11,6 +11,8 @@ MEMCACHE_HOST = os.getenv('MEMCACHE_HOST', '127.0.0.1')
 MEMCACHE_PORT = os.getenv('MEMCACHE_PORT', 11211)
 PAGE_SIZE = 25
 SECRET_KEY = 'CHANGE THIS STRING TO BE A RANDOM SECRET FOR THIS CLIENT'
+# Optional: False switches the Bootstrap 5 preview off (default True).
+# BS5_PREVIEW = False
 STATIC_ROOT = '/srv/www/django/microweb/static/'
 
 LOGGING = {

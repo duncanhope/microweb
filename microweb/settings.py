@@ -161,6 +161,13 @@ from microweb.local_settings import DEBUG
 # Allow override of STATIC_ROOT for production
 from microweb.local_settings import STATIC_ROOT
 
+# Whether visitors can opt in to the Bootstrap 5 preview (?bs=5). Switch it
+# off to put every page back on Bootstrap 3 without a deploy of code.
+try:
+    from microweb.local_settings import BS5_PREVIEW
+except ImportError:
+    BS5_PREVIEW = True
+
 # Site information cache (CNAME lookups, Site objects).
 CACHES = {
     'default': {
