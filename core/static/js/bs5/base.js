@@ -1,7 +1,8 @@
 // Shared behaviour for every Bootstrap 5 page, loaded by core/templates_bs5/base.html.
 // Ported from js/base.js without jQuery or moment.js: relative times on <time>,
 // short stat numbers, code highlighting, the pagination page jump and tooltips.
-// It also loads prettify.js and metabar.js, only on pages that need them, and
+// It also loads prettify.js, metabar.js and report-comment.js, only on pages
+// that need them, and
 // color-mode.js, the navbar's Color mode toggle, on every page.
 // Bootstrap is the classic-script bundle, so it is window.bootstrap here.
 
@@ -156,3 +157,8 @@ initTooltips();
 // The Follow control, on pages that have one.
 
 if (document.querySelector('[data-mw-subscribe]')) import('./metabar.js');
+
+// ---------------------------------------------------------------------------
+// Report comment, on pages with a comment a member can report.
+
+if (document.querySelector('[data-mw-report]')) import('./report-comment.js');

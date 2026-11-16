@@ -1,0 +1,40 @@
+{% comment %}
+Report comment: a Bootstrap 5 modal on every page for members, opened by a
+comment's Report button (block_comment_single.html). js/bs5/report-comment.js
+loads the reasons from reports/views.py types and posts to submit.
+Styles: _reports.scss.
+{% endcomment %}
+<div id="modal-report-comment" class="modal fade" tabindex="-1" aria-labelledby="modal-report-comment-title" aria-hidden="true">
+	<div class="modal-dialog">
+		<form class="modal-content" id="report-comment-form" action="{% url 'submit-report' %}" method="post" data-types-url="{% url 'report-types' %}">
+			<div class="modal-header">
+				<h2 class="modal-title h5" id="modal-report-comment-title">Report comment</h2>
+				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+			</div>
+			<div class="modal-body">
+				<p>Select the reason that best describes why this comment should be reviewed.</p>
+				<div class="alert alert-danger" data-mw-report-error role="alert" hidden></div>
+				<div class="alert alert-success" data-mw-report-success role="status" hidden>Thanks. Your report has been submitted for review.</div>
+				{% csrf_token %}
+				<input type="hidden" name="commentId" value="">
+				<div class="mb-3">
+					<label class="form-label" for="report-comment-type">Reason</label>
+					<select class="form-select" id="report-comment-type" name="type" required disabled>
+						<option value="">Loading reasons...</option>
+					</select>
+				</div>
+				<div>
+					<label class="form-label" for="report-comment-note">Note (optional)</label>
+					<textarea class="form-control" id="report-comment-note" name="note" rows="3"></textarea>
+				</div>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn mw-btn" data-bs-dismiss="modal" data-mw-report-close hidden>Close</button>
+				<div data-mw-report-actions>
+					<button type="button" class="btn mw-btn" data-bs-dismiss="modal">Cancel</button>
+					<button type="submit" class="btn mw-btn" data-mw-report-submit disabled>Submit report</button>
+				</div>
+			</div>
+		</form>
+	</div>
+</div>

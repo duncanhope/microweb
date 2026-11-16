@@ -2,7 +2,8 @@
 One comment, for conversations, events and huddles. The body is API
 HTML with no classes, styled by .mw-prose. The Reply and Edit
 buttons carry data-mw-reply for js/bs5/comments.js, which opens a comment box
-under the comment. Styles: _conversations.scss.
+under the comment. Report (data-mw-report) opens modal_report_comment.html
+through js/bs5/report-comment.js. Styles: _conversations.scss.
 {% endcomment %}<li id="comment{{ comment.id }}" class="mw-comment" itemscope itemtype="http://schema.org/Comment">
 	<a id="{{ comment.id }}"></a>
 	{% if comment.meta.created_by.id %}<a href="{% url 'single-profile' comment.meta.created_by.id %}" class="mw-comment-avatar" tabindex="-1" aria-hidden="true"><img src="{% if 'gravatar' in comment.meta.created_by.avatar %}{{ comment.meta.created_by.avatar }}{% elif 'files' in comment.meta.created_by.avatar %}https://{{ site.subdomain_key }}.microcosm.app{{ comment.meta.created_by.avatar }}{% else %}/static/img/avatar.gif{% endif %}" alt="" width="64" height="64" itemprop="image"></a>{% endif %}
@@ -47,6 +48,7 @@ under the comment. Styles: _conversations.scss.
 			{% if content.meta.permissions.siteOwner or comment.meta.permissions.update or comment.meta.created_by.id == user.id %}
 			<button type="button" class="btn btn-link" data-mw-reply data-action="{% url 'edit-comment' comment.id %}" data-source="{% url 'single-comment' comment.id %}" data-comment-id="{{ comment.id }}" data-num-attachments="{{ comment.attachments|default:'0' }}" aria-expanded="false">{% icon "pencil" %} Edit</button>
 			{% endif %}
+			<button type="button" class="btn btn-link" data-mw-report="{{ comment.id }}">{% icon "flag" %} Report</button>
 			{% if content.meta.permissions.siteOwner or comment.meta.permissions.delete %}
 			<form action="{% url 'delete-comment' comment.id %}" method="POST">
 				{% csrf_token %}

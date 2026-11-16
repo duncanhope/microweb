@@ -1,0 +1,41 @@
+{% load is_image %}{% comment %}
+The reported comment on reports.html: who wrote it, where, and what it says
+now, with its attachments. The body is API HTML, styled by .mw-prose.
+Styles: _reports.scss and the comment rules in _conversations.scss.
+{% endcomment %}{% with comment=report.comment %}
+<div class="mw-comment mw-reported-comment">
+	<div class="mw-comment-main ms-0">
+		<div class="mw-comment-header">
+			<div class="mw-comment-author">
+				{% if comment.meta.created_by.id %}
+				<a href="{% url 'single-profile' comment.meta.created_by.id %}" class="mw-comment-author-name"><img src="{% if 'gravatar' in comment.meta.created_by.avatar %}{{ comment.meta.created_by.avatar }}{% elif 'files' in comment.meta.created_by.avatar %}https://{{ site.subdomain_key }}.microcosm.app{{ comment.meta.created_by.avatar }}{% else %}/static/img/avatar.gif{% endif %}" alt="" width="24" height="24" class="rounded object-fit-cover"> <strong>{{ comment.meta.created_by.profile_name|safe|truncatechars:25 }}</strong></a>
+				{% else %}
+				<strong class="mw-comment-author-name">Unknown author</strong>
+				{% endif %}
+				{% if comment.item_type == 'huddle' %}
+				<span class="mw-comment-reply-to">in a private message</span>
+				{% elif comment.meta.links.up %}
+				<span class="mw-comment-reply-to">in <a href="{% url 'incontext-comment' comment.id %}">{{ comment.meta.links.up.title|safe }}</a></span>
+				{% endif %}
+			</div>
+			{% if comment.meta.created %}<div class="mw-comment-permalink"><time datetime="{{ comment.meta.created|date:'c' }}">{{ comment.meta.created|date:'DATETIME_FORMAT' }}</time></div>{% endif %}
+		</div>
+		<div class="mw-prose mw-comment-body">
+			{% if comment.html %}{{ comment.html|safe }}{% elif comment.markdown %}{{ comment.markdown|linebreaksbr }}{% endif %}
+			{% if comment.attachment_details %}
+			<div class="mw-comment-attachments">
+				<p><strong>{{ comment.attachment_details|length }} Attachment{{ comment.attachment_details|length|pluralize }}</strong></p>
+				<ul class="list-unstyled">
+				{% for attachment in comment.attachment_details %}{% if not attachment.file_ext|is_image %}
+					<li><a href="https://{{ site.subdomain_key }}.microcosm.app{{ attachment.href }}" title="{{ attachment.file_name }}">{{ attachment.file_name }}</a></li>
+				{% endif %}{% endfor %}
+				{% for attachment in comment.attachment_details %}{% if attachment.file_ext|is_image %}
+					<li><a href="https://{{ site.subdomain_key }}.microcosm.app{{ attachment.href }}"><img src="https://{{ site.subdomain_key }}.microcosm.app{{ attachment.href }}" alt="{{ attachment.file_name }}" title="{{ attachment.file_name }}"></a></li>
+				{% endif %}{% endfor %}
+				</ul>
+			</div>
+			{% endif %}
+		</div>
+	</div>
+</div>
+{% endwith %}

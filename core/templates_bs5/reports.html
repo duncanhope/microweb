@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% comment %}
+Reports (reports/views.py list): comments members reported, for moderators
+and site owners. Each report shows the comment (block_report_comment.html),
+its history, and a form that posts a new state and note to respond.
+Styles: _reports.scss.
+{% endcomment %}
+{% block title %}Reports{% if pagination and pagination.page > 1 %} (page {{ pagination.page }}){% endif %} | {{ site.title }}{% endblock title %}
+
+{% block content %}
+{% include 'breadcrumbs.html' with skipself=True %}
+<div class="mw-list-header">
+	<h1 class="mw-list-title">Reports</h1>
+	{% include 'pagination.html' %}
+</div>
+
+{% if content.reports.items %}
+<ul class="list-unstyled mw-reports">
+	{% for report in content.reports.items %}
+	<li class="mw-report">
+		<h2 class="mw-report-title">
+			<a href="{% url 'single-comment' report.comment_id %}">Comment #{{ report.comment_id }}</a>
+			<span class="badge {% if report.state == 'open' %}text-bg-warning{% else %}text-bg-secondary{% endif %}">{{ report.state|title }}</span>
+		</h2>
+
+		{% if report.comment %}{% include 'block_report_comment.html' %}{% endif %}
+
+		<h3 class="mw-report-heading">History</h3>
+		{% if report.activity %}
+		<ul class="list-unstyled mw-report-history">
+			{% for event in report.activity %}
+			<li>
+				<span>
+				{% if event.kind == 'edit' %}
+					{% if event.edit.profile and event.edit.profile.id %}<a href="{% url 'single-profile' event.edit.profile.id %}">@{{ event.edit.profile.profile_name|safe }}</a>{% else %}Comment author{% endif %} edited the comment
+				{% elif event.kind == 'report' %}
+					{% if event.reporter.profile_id %}<a href="{% url 'single-profile' event.reporter.profile_id %}">@{{ event.reporter.profile_name|safe }}</a>{% else %}@{{ event.reporter.profile_name|safe }}{% endif %} reported this comment{% if event.reporter.type.title %} for <strong>{{ event.reporter.type.title }}</strong>{% endif %}.{% if event.reporter.note %} Note: <em>{{ event.reporter.note|linebreaksbr }}</em>{% endif %}
+				{% else %}
+					{% if event.change.author and event.change.author.id %}<a href="{% url 'single-profile' event.change.author.id %}">@{{ event.change.author.profile_name|safe }}</a>{% else %}Admin{% endif %} updated the report{% if event.change.from_state or event.change.to_state %} from {{ event.change.from_state|default:'New'|title }} to <strong>{{ event.change.to_state|title }}</strong>{% endif %}.{% if event.change.text %} Note: <em>{{ event.change.text|linebreaksbr }}</em>{% endif %}
+				{% endif %}
+				</span>
+				<time datetime="{{ event.timestamp|date:'c' }}">{{ event.timestamp|date:'DATETIME_FORMAT' }}</time>
+			</li>
+			{% endfor %}
+		</ul>
+		{% else %}
+		<p class="text-body-secondary">No activity recorded.</p>
+		{% endif %}
+
+		<form class="mw-report-response" method="post" action="{% url 'respond-report' report.id %}">
+			{% csrf_token %}
+			<div class="row g-2">
+				<div class="col-sm-4">
+					<label class="form-label" for="report-state-{{ report.id }}">Response</label>
+					<select class="form-select" id="report-state-{{ report.id }}" name="state">
+						<option value="open"{% if report.state == 'open' %} selected{% endif %}>Open</option>
+						<option value="reviewing"{% if report.state == 'reviewing' %} selected{% endif %}>Reviewing</option>
+						<option value="closed"{% if report.state == 'closed' %} selected{% endif %}>Closed</option>
+					</select>
+				</div>
+				<div class="col-sm-8">
+					<label class="form-label" for="report-note-{{ report.id }}">Note (optional)</label>
+					<textarea class="form-control" id="report-note-{{ report.id }}" name="note" rows="2"></textarea>
+				</div>
+			</div>
+			<div class="text-end mt-2">
+				<button class="btn mw-btn" type="submit">Update report</button>
+			</div>
+		</form>
+	</li>
+	{% endfor %}
+</ul>
+{% else %}
+<p class="text-body-secondary">There are no reports.</p>
+{% endif %}
+
+{% if pagination and pagination.total_pages > 1 %}
+<div class="mw-list-footer">{% include 'pagination.html' %}</div>
+{% endif %}
+{% endblock %}
+
+{% block sidebar %}
+	<section class="mw-module">
+		<h2 class="mw-module-heading">About</h2>
+		<p class="mw-module-title">Reports</p>
+		<div class="mw-module-text">
+			<p class="mb-0">Review comments reported by members and record a response for each case.</p>
+		</div>
+	</section>
+{% endblock %}
