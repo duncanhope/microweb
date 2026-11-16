@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% comment %}
+Bad Request (core/views.py ErrorView.bad_request): the API refused what was
+asked of it. The context is best effort: site and user may be missing.
+Styles: _legal.scss.
+{% endcomment %}
+
+{% block title %}Bad Request | {{ site.title|safe }}{% endblock title %}
+
+{% block content %}
+<div class="mw-error">
+	<h1 class="mw-list-title">Bad Request</h1>
+	<p>Sorry, we couldn't process that request. Please check the information and try again.</p>
+	<p><a href="/">Click here to go back to the homepage</a>.</p>
+</div>
+{% endblock %}
