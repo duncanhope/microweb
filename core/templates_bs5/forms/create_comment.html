@@ -1,0 +1,12 @@
+{% extends 'comment.html' %}
+
+{% block description %}{% endblock description %}
+
+{% block item_header %}
+	{% include 'breadcrumbs.html' %}
+	<div class="mw-item-header">
+		<h1 class="mw-item-title">{{ content.meta.links.up.title|safe }}</h1>
+		{% include "forms/content-moderation.html" %}
+	</div>
+	<div class="alert alert-warning mw-alert">{{ error }}</div>
+{% endblock item_header %}
