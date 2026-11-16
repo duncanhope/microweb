@@ -1,8 +1,11 @@
-{% load static icon site_branding %}<!DOCTYPE html>
+{% load static icon site_branding report_count %}<!DOCTYPE html>
 {% comment %}
 The Bootstrap 5 base. Same blocks as the
 Bootstrap 3 base: title, description, css, content, sidebar, js.
 Styles: core/static/themes/1/scss/_base.scss. Scripts: core/static/js/bs5/.
+
+Moderators and site owners get a Reports link; pending_reports (the
+report_count tag, one API call) fills its flag while reports are open.
 
 Color mode: data-mw-color-mode is the viewer's choice from the
 color_mode cookie (light, dark or auto; core/context_processors.py);
@@ -10,7 +13,7 @@ data-bs-theme is what Bootstrap renders. An explicit choice is rendered here.
 Auto starts light and the head script below switches it before first paint,
 as Bootstrap's docs do.
 {% endcomment %}
-<html lang="en" data-bs-theme="{% if color_mode == 'dark' %}dark{% else %}light{% endif %}" data-mw-color-mode="{{ color_mode }}">
+{% report_count user request as pending_reports %}<html lang="en" data-bs-theme="{% if color_mode == 'dark' %}dark{% else %}light{% endif %}" data-mw-color-mode="{{ color_mode }}">
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1">
@@ -79,6 +82,9 @@ as Bootstrap's docs do.
 						<button type="button" id="logout" class="btn btn-link link-secondary p-1" onclick="authSignout();" title="Sign out">{% icon "box-arrow-right" label="Sign out" %}</button>
 					</div>
 					<a href="{% url 'list-huddle' %}" class="d-block px-2 py-1 border-top bg-body-tertiary fw-semibold">{% include "base_messages.html" %} Messages</a>
+					{% if user.meta.permissions.siteOwner or user.meta.permissions.moderator %}
+					<a href="{% url 'list-reports' %}" class="d-block px-2 py-1 border-top bg-body-tertiary fw-semibold">{% if pending_reports %}{% icon "flag-fill" class="text-danger" label="Reports are open" %}{% else %}{% icon "flag" %}{% endif %} Reports</a>
+					{% endif %}
 					{% else %}
 					<div class="p-2">
 						<p class="mb-2">Browsing as <strong>guest</strong>.</p>
@@ -103,6 +109,9 @@ as Bootstrap's docs do.
 							{% if user %}
 							<a href="{% url 'single-profile' user.id %}" class="d-flex align-items-center gap-2 fw-semibold link-body-emphasis">{% include "base_avatar.html" %} {{ user.profile_name|safe }}</a>
 							<a href="{% url 'list-huddle' %}" class="d-block mt-2 fw-semibold">{% include "base_messages.html" %} Messages</a>
+							{% if user.meta.permissions.siteOwner or user.meta.permissions.moderator %}
+							<a href="{% url 'list-reports' %}" class="d-block mt-2 fw-semibold">{% if pending_reports %}{% icon "flag-fill" class="text-danger" label="Reports are open" %}{% else %}{% icon "flag" %}{% endif %} Reports</a>
+							{% endif %}
 							{% else %}
 							<p class="mw-drawer-heading">Join our community</p>
 							<button type="button" id="loginNavbar" class="btn mw-btn w-100" onclick="authSignin();">Sign in or Register</button>
@@ -216,6 +225,8 @@ as Bootstrap's docs do.
 			</div>
 		</div>
 		{% endif %}
+
+		{% if user %}{% include 'modal_report_comment.html' %}{% endif %}
 
 		{# Signout form is universal to all auth methods #}
 		<form id="signout-form" class="d-none" method="POST" action="{% url 'logout' %}">

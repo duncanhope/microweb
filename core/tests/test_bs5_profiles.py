@@ -251,7 +251,8 @@ class Bs5ProfilesTests(SimpleTestCase):
         self.assertIn('<script type="module" src="/static/js/bs5/profilePicture.js">', html)
         # The bio is the comment box without its own form.
         self.assertIn('id="mw-editor-markdown" name="markdown" maxlength="5000">Hello</textarea>', html)
-        self.assertEqual(html.count('<form'), 3, 'the navbar search, the profile form and the sign-out form')
+        self.assertEqual(html.count('<form'), 4,
+                         'the navbar search, the profile form, the Report comment modal and the sign-out form')
         self.assertIn('/static/js/bs5/comments.js', html)
 
     def test_profile_form_errors_and_gravatar(self):

@@ -1,0 +1,70 @@
+// Comment reports: the moderators' Reports page (templates_bs5/reports.html,
+// block_report_comment.html) and the Report comment modal
+// (modal_report_comment.html). Variables only, no colour literals.
+
+.mw-reports {
+  margin: 0;
+}
+
+.mw-report {
+  padding-block: 1.25rem;
+
+  & + & {
+    border-top: var(--#{$prefix}border-width) solid var(--#{$prefix}border-color);
+  }
+}
+
+.mw-report-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .5rem;
+  font-size: 1.25rem;
+
+  .badge {
+    font-size: .75rem;
+  }
+}
+
+.mw-report-heading {
+  margin-top: .75rem;
+  font-size: 1rem;
+  font-weight: $font-weight-bold;
+}
+
+// The reported comment sits in a well, without the comment list's avatar column.
+.mw-reported-comment {
+  padding: .75rem 1rem;
+  background-color: var(--#{$prefix}tertiary-bg);
+  @include border-radius(var(--#{$prefix}border-radius));
+
+  .mw-comment-author {
+    padding-left: 0;
+  }
+
+  .mw-comment-author-name img {
+    vertical-align: -.375rem;
+  }
+
+  .mw-comment-body {
+    margin-bottom: 0;
+  }
+}
+
+.mw-report-history li {
+  display: flex;
+  font-size: .9375rem;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
+  padding-block: .25rem;
+  color: var(--#{$prefix}secondary-color);
+
+  time {
+    white-space: nowrap;
+  }
+}
+
+.mw-report-response {
+  margin-top: .75rem;
+}
