@@ -88,9 +88,16 @@ class Bs5HuddlesTests(SimpleTestCase):
                 self.assertRegex(source, r'(?m)^(import|export) ')
 
     def test_one_member_search_is_shared(self):
-        """The people widget searches through mentions.js's ProfileSearch."""
+        """The people widget searches through mentions.js's ProfileSearch, and
+        the event form's invites are the people widget: no third search."""
         self.assertRegex((SCRIPTS / 'peopleWidget.js').read_text(),
                          r"import \{[^}]*\bProfileSearch\b[^}]*\} from './mentions.js';")
+        for name in ('eventForm.js', 'eventFormClasses.js'):
+            with self.subTest(script=name):
+                source = (SCRIPTS / name).read_text()
+                self.assertNotIn('ProfileSearch', source)
+                self.assertNotIn('/api/v1/profiles', source)
+        self.assertIn("import './peopleWidget.js';", (SCRIPTS / 'eventForm.js').read_text())
 
     # Messages -------------------------------------------------------------------
 

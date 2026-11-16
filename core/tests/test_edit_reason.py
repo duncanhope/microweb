@@ -1,5 +1,6 @@
-"""The reason for editing, on every edit form that asks for one: the event,
-conversation and forum forms. Opening the form shows no error; posting it without a reason does."""
+"""The reason for editing, on every edit form that asks for one: the event
+and conversation forms in both template trees, and the forum form (Bootstrap
+3 only). Opening the form shows no error; posting it without a reason does."""
 from unittest import mock
 
 from django.http import HttpResponse
@@ -60,7 +61,7 @@ class EditReasonTests(SimpleTestCase):
         self.assertIn(REQUIRED, html)
 
     def test_the_event_form_opens_without_an_error(self):
-        for bs in (3,):
+        for bs in (3, 5):
             with self.subTest(bs=bs):
                 html = self.event_edit(bs)
                 self.assert_no_error(html)
@@ -69,12 +70,12 @@ class EditReasonTests(SimpleTestCase):
 
     def test_the_event_form_posted_without_a_reason_says_so(self):
         data = {'id': '2', 'microcosmId': '1', 'title': 'Generated Event', 'tz': 'Europe/London', 'editReason': ''}
-        for bs in (3,):
+        for bs in (3, 5):
             with self.subTest(bs=bs):
                 self.assert_error(self.event_edit(bs, 'post', data))
 
     def test_the_conversation_form_opens_without_an_error(self):
-        for bs in (3,):
+        for bs in (3, 5):
             with self.subTest(bs=bs):
                 html = self.conversation_edit(bs)
                 self.assert_no_error(html)
@@ -82,7 +83,7 @@ class EditReasonTests(SimpleTestCase):
 
     def test_the_conversation_form_posted_without_a_reason_says_so(self):
         data = {'id': '1', 'microcosmId': '1', 'title': 'Generated', 'editReason': ''}
-        for bs in (3,):
+        for bs in (3, 5):
             with self.subTest(bs=bs):
                 self.assert_error(self.conversation_edit(bs, 'post', data))
 
