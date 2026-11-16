@@ -1,4 +1,5 @@
-"""The event maps: the event page and the event form. Google's layer comes from the Maps JavaScript API's
+"""The event maps: the event page in both template trees and the event form
+(Bootstrap 3 only). Google's layer comes from the Maps JavaScript API's
 current loader; the Thunderforest layers need THUNDERFOREST_API_KEY, and
 without one the maps offer OpenStreetMap's standard tiles instead."""
 import json
@@ -15,9 +16,10 @@ from events import views
 REPO = Path(settings.PROJECT_ROOT).parent
 DATA = Path(__file__).resolve().parent / 'data'
 JS = REPO / 'core' / 'static' / 'js'
-TEMPLATES = [REPO / 'core' / 'templates' / 'event.html', REPO / 'core' / 'templates' / 'forms' / 'event.html']
+TEMPLATES = [REPO / 'core' / 'templates' / 'event.html', REPO / 'core' / 'templates' / 'forms' / 'event.html',
+             REPO / 'core' / 'templates_bs5' / 'event.html']
 # The scripts that choose the map's layers.
-LAYER_SCRIPTS = [JS / 'leaflet.js']
+LAYER_SCRIPTS = [JS / 'leaflet.js', JS / 'bs5' / 'eventMap.js']
 MAP_SCRIPTS = [JS / 'eventMap.js', JS / 'eventFormClasses.js'] + LAYER_SCRIPTS
 EVENT_URL, ATTENDEES_URL, SITE_URL, WHOAMI_URL = 'event', 'attendees', 'site', 'whoami'
 KEY = 'notarealkey0123'
@@ -72,7 +74,7 @@ class EventMapPagesTests(SimpleTestCase):
         return response.content.decode('utf-8')
 
     def pages(self):
-        return {'bs3 event': self.event_page(3), 'event form': self.form_page()}
+        return {'bs3 event': self.event_page(3), 'bs5 event': self.event_page(5), 'event form': self.form_page()}
 
     def test_every_map_loads_google_with_the_current_loader(self):
         for name, html in self.pages().items():
@@ -91,6 +93,7 @@ class EventMapPagesTests(SimpleTestCase):
     def test_no_key_is_an_empty_key(self):
         with override_settings(THUNDERFOREST_API_KEY=''):
             pages = self.pages()
+        self.assertIn('data-thunderforest-key=""', pages['bs5 event'])
         self.assertIn("thunderforestKey : ''", pages['bs3 event'])
         self.assertIn("thunderforestKey : ''", pages['event form'])
 

@@ -1,4 +1,5 @@
-"""The RSVP controls on the event page, in both headers: event_header_large.html (an event with a place on the map) and
+"""The RSVP controls on the event page, in both template trees and in both
+headers: event_header_large.html (an event with a place on the map) and
 event_header_small.html (the rest). The Yes and No controls show only when
 the viewer can RSVP; otherwise the header says RSVP is closed."""
 import json
@@ -61,8 +62,8 @@ class EventRsvpTests(SimpleTestCase):
         return response.content.decode('utf-8')
 
     def pages(self, **kwargs):
-        """The page with each header."""
-        return [(dict(bs=bs, large=large), self.page(bs, large, **kwargs)) for bs in (3,) for large in (False, True)]
+        """The page from each tree, with each header."""
+        return [(dict(bs=bs, large=large), self.page(bs, large, **kwargs)) for bs in (3, 5) for large in (False, True)]
 
     def test_an_open_event_offers_yes(self):
         for variant, html in self.pages():
