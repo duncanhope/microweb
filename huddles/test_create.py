@@ -2,7 +2,7 @@
 
 The message and its first comment are already sent by then, so the view
 shows the comment form's fallback page (as comments/views.py does): the
-error, and the comment with the text typed."""
+error, and the comment with the text typed, in both template trees."""
 from unittest import mock
 
 from django.core.exceptions import ValidationError
@@ -41,7 +41,7 @@ class CreateWithABadAttachmentTests(SimpleTestCase):
         return response
 
     def test_the_error_is_shown_with_the_text_typed(self):
-        for bs in (3,):
+        for bs in (3, 5):
             with self.subTest(bs=bs):
                 response = self.post(bs)
                 self.assertEqual(response.status_code, 200)
@@ -49,3 +49,4 @@ class CreateWithABadAttachmentTests(SimpleTestCase):
                 self.assertIn('Sorry, one of your files was over 30 MB. Please try again.', html)
                 self.assertIn('<p>%s</p>' % TYPED, html)
                 self.assertIn('A made-up message', html)
+                self.assertEqual('bs5.min.css' in html, bs == 5)
