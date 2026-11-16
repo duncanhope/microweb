@@ -14,7 +14,7 @@ from core.views import LegalView
 class Empty404Tests(SimpleTestCase):
 
     def test_an_unknown_about_page(self):
-        for bs in (3,):
+        for bs in (3, 5):
             with self.subTest(bs=bs), mock.patch('core.views.build_error_view_data', return_value={}):
                 request = RequestFactory().get('/about/nonsense/?bs=%d' % bs)
                 response = LegalView.single(request, 'nonsense')
@@ -23,7 +23,7 @@ class Empty404Tests(SimpleTestCase):
 
     def test_a_host_the_api_cannot_resolve(self):
         refusal = APIException('Error resolving CNAME forum.example.org', 404)
-        for bs in (3,):
+        for bs in (3, 5):
             with self.subTest(bs=bs), mock.patch('core.middleware.context.Site.build_request', side_effect=refusal), \
                     mock.patch('core.views.build_error_view_data') as lookup:
                 request = RequestFactory().get('/?bs=%d' % bs, HTTP_HOST='forum.example.org')
