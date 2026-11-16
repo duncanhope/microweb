@@ -25,9 +25,9 @@ from django.http import HttpResponse
 from django.http import HttpResponseRedirect
 
 from django.shortcuts import redirect
-from django.shortcuts import render
+from core.framework import get_template
+from core.framework import render
 
-from django.template import loader
 
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
@@ -171,6 +171,7 @@ def respond_with_pagination_error(request, exception):
     if isinstance(exception, APIException) and exception.status_code == 400:
         return ErrorView.not_found(request)
     return respond_with_error(request, exception)
+
 
 def require_authentication(view_func):
     """
@@ -328,17 +329,17 @@ class ErrorView(object):
     @staticmethod
     def bad_request(request, exception=None):
         view_data = build_error_view_data(request)
-        return HttpResponseBadRequest(loader.get_template('400.html').render(view_data, request))
+        return HttpResponseBadRequest(get_template(request, '400.html').render(view_data, request))
 
     @staticmethod
     def not_found(request, exception=None):
         view_data = build_error_view_data(request, include_user=True)
-        return HttpResponseNotFound(loader.get_template('404.html').render(view_data, request))
+        return HttpResponseNotFound(get_template(request, '404.html').render(view_data, request))
 
     @staticmethod
     def forbidden(request, exception=None):
         view_data = build_error_view_data(request, include_user=True)
-        return HttpResponseForbidden(loader.get_template('403.html').render(view_data, request))
+        return HttpResponseForbidden(get_template(request, '403.html').render(view_data, request))
 
     @staticmethod
     def server_error(request, exception=None):
@@ -349,14 +350,14 @@ class ErrorView(object):
             if 'errorDetail' in exception.detail:
                 view_data['detail'] = exception.detail['errorDetail']
 
-        return HttpResponseServerError(loader.get_template('500.html').render(view_data, request))
+        return HttpResponseServerError(get_template(request, '500.html').render(view_data, request))
 
     @staticmethod
     def requires_login(request):
         view_data = build_error_view_data(request)
         view_data['logout'] = True
 
-        return HttpResponseForbidden(loader.get_template('403.html').render(view_data, request))
+        return HttpResponseForbidden(get_template(request, '403.html').render(view_data, request))
 
 class AuthenticationView(object):
 
