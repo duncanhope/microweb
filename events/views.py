@@ -210,7 +210,7 @@ def send_invites(request, event_id, user_id, profile_ids):
     except APIException as exc:
         return respond_with_error(request, exc)
     if response.status_code != requests.codes.ok:
-        return HttpResponseBadRequest()
+        return respond_with_refusal(request, response)
     return None
 
 
