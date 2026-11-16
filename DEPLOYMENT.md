@@ -153,6 +153,9 @@ dokku config:set --no-restart microweb MEMCACHE_HOST=dokku-memcached-microweb-me
 dokku config:set --no-restart microweb CLIENT_SECRET=123456
 # use single quotes if you have special chars!
 dokku config:set --no-restart microweb SECRET_KEY='!aoeui12345'
+# Optional: the Bootstrap 5 preview is on by default. To switch it off, so every
+# page renders Bootstrap 3 whatever visitors ask for (also 0, no or off):
+# dokku config:set microweb BS5_PREVIEW=false
 # Optional: `requests` uses the bundled certifi CA store, which is kept current.
 # Set this only if you need the system CA bundle instead (e.g. private CAs).
 # dokku config:set --no-restart microweb REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt

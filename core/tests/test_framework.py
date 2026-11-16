@@ -95,3 +95,20 @@ class FrameworkTests(SimpleTestCase):
         self.assertTrue(get_template(request, 'migrated.html').render({}, request).startswith('bs5 page'))
         self.assertEqual(get_template(self.get(), 'migrated.html').render({}, self.get()),
                          'bs3 page bs3 sharedbs3 other')
+
+    def test_on_is_the_existing_behaviour(self):
+        with override_settings(BS5_PREVIEW=True):
+            self.assertTrue(render(self.get('?bs=5'), 'migrated.html').content.startswith(b'bs5 page'))
+            self.assertEqual(render(self.get('?bs=5'), 'migrated.html').cookies[COOKIE].value, '5')
+
+    def test_off_renders_bootstrap_3_for_the_query_and_the_cookie(self):
+        with override_settings(BS5_PREVIEW=False):
+            self.assertTrue(render(self.get('?bs=5'), 'migrated.html').content.startswith(b'bs3 page'))
+            self.assertTrue(render(self.get(cookie='5'), 'migrated.html').content.startswith(b'bs3 page'))
+            request = self.get(cookie='5')
+            self.assertTrue(get_template(request, 'migrated.html').render({}, request).startswith('bs3 page'))
+
+    def test_off_sets_no_cookie(self):
+        with override_settings(BS5_PREVIEW=False):
+            for query in ('?bs=5', '?bs=3'):
+                self.assertNotIn(COOKIE, render(self.get(query), 'migrated.html').cookies)
