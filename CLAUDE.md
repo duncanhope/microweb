@@ -32,8 +32,8 @@ python manage.py test conversations
 python manage.py test core.tests.tests.SomeTestCase
 python manage.py test core.tests.tests.SomeTestCase.test_something
 
-# CI runs tests with a dedicated settings module (no local_settings.py needed)
-python manage.py test --settings=microweb.travis_settings
+# Run tests without creating local_settings.py
+python manage.py test --settings=microweb.test_settings
 ```
 
 There is also a separate [selenium integration suite](https://github.com/microcosm-collective/microweb-selenium-tests) that runs as a standalone process against a live instance.
@@ -78,7 +78,7 @@ All middleware is new-style callable classes (`__init__(self, get_response)` / `
 
 ### Settings layering
 
-`microweb/settings.py` holds non-secret defaults and imports secrets/overrides from `microweb/local_settings.py` (gitignored). `local_settings.py.sample` is the dev template; `local_settings.py.production` is copied into place by the `Dockerfile`. Production reads most values from environment variables (API host, memcache host, secret key). `CACHES` is defined at the bottom of `settings.py` because it depends on the late `local_settings` imports.
+`microweb/settings.py` holds non-secret defaults and imports secrets/overrides from `microweb/local_settings.py` (gitignored). `local_settings.py.sample` is the dev template; `local_settings.py.production` is copied into place by the `Dockerfile`. Production reads most values from environment variables (API host, memcache host, secret key). `CACHES` is defined at the bottom of `settings.py` because it depends on the late `local_settings` imports. `microweb/test_settings.py` provides standalone settings for unit tests, so tests do not require local API credentials.
 
 ## Deployment
 

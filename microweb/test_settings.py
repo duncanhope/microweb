@@ -2,7 +2,7 @@ import os
 
 PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
 
-# Do not change these settings. Override them in local_settings.py if necessary.
+# Standalone settings for running unit tests without local API credentials.
 DEBUG = False
 
 # ALLOWED_HOSTS would normally pin the hosts Django serves. Since we allow
