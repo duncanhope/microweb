@@ -130,7 +130,7 @@ class ThunderforestSettingTests(SimpleTestCase):
 
     def test_the_key_is_optional_and_empty_by_default(self):
         self.assertIsInstance(settings.THUNDERFOREST_API_KEY, str)
-        for name in ('local_settings.py.sample', 'travis_settings.py'):
+        for name in ('local_settings.py.sample', 'test_settings.py'):
             with self.subTest(settings=name):
                 self.assertRegex((REPO / 'microweb' / name).read_text(),
                                  r"(?m)^THUNDERFOREST_API_KEY = (''|os\.getenv\('THUNDERFOREST_API_KEY', ''\))$")
