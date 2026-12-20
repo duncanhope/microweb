@@ -91,6 +91,33 @@ class Bs5BaseTests(SimpleTestCase):
                 self.assertIn("matchMedia('(prefers-color-scheme: dark)')", html)
                 self.assertLess(html.index('prefers-color-scheme'), html.index('bs5.min.css'))
 
+    def test_color_scheme_meta_follows_the_color_mode(self):
+        for mode, scheme in (('light', 'light'), ('dark', 'dark'), ('auto', 'light dark'), (None, 'light dark')):
+            with self.subTest(mode=mode):
+                html = self.render(color_mode=mode)
+                self.assertIn('<meta name="color-scheme" content="%s">' % scheme, html)
+                # Before the head script, which narrows it to the mode it resolves.
+                self.assertLess(html.index('name="color-scheme"'), html.index('prefers-color-scheme'))
+                self.assertIn('scheme.content = root.dataset.bsTheme;', html)
+
+    def test_no_jquery_is_loaded(self):
+        for user in (None, make_user()):
+            with self.subTest(member=bool(user)):
+                self.assertNotIn('jquery', self.render(user=user).lower())
+
+    def test_search_landmark_is_named(self):
+        self.assertIn('role="search" aria-label="Site"', self.render())
+
+    def test_site_menu_toggle_is_a_button(self):
+        html = self.render(menu=[{'href': '/a/', 'text': 'A'}, {'href': '/b/', 'text': 'B'}])
+        self.assertIn('<button type="button" class="nav-link dropdown-toggle" data-bs-toggle="dropdown"', html)
+        self.assertNotIn('href="#"', html)
+
+    def test_drawer_and_modal_are_dialogs_before_bootstrap_opens_them(self):
+        html = self.render()
+        self.assertIn('id="mw-menu" aria-labelledby', html.split('class="offcanvas offcanvas-start mw-drawer" role="dialog"')[1][:60])
+        self.assertIn('<div id="modal-signin" class="modal fade" role="dialog"', html)
+
     def test_color_mode_without_the_middleware_reads_the_cookie(self):
         # Error pages can render for requests ContextMiddleware turned away.
         request = RequestFactory().get('/', HTTP_COOKIE='color_mode=dark')

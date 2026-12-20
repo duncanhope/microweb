@@ -17,14 +17,18 @@ as Bootstrap's docs do.
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1">
+		{# Lets the browser paint the right canvas before the stylesheet arrives; the script below narrows auto to the mode it resolves. #}
+		<meta name="color-scheme" content="{% if color_mode == 'dark' %}dark{% elif color_mode == 'light' %}light{% else %}light dark{% endif %}">
 		{# Auto follows the system: set before first paint, and again on every change. js/bs5/color-mode.js wires the toggle and calls mwApplyColorMode after a choice. #}
 		<script>
 		(() => {
 			const root = document.documentElement;
 			const dark = matchMedia('(prefers-color-scheme: dark)');
+			const scheme = document.querySelector('meta[name="color-scheme"]');
 			const apply = () => {
 				const mode = root.dataset.mwColorMode;
 				root.dataset.bsTheme = mode === 'auto' ? (dark.matches ? 'dark' : 'light') : mode;
+				scheme.content = root.dataset.bsTheme;
 			};
 			apply();
 			dark.addEventListener('change', apply);
@@ -74,7 +78,7 @@ as Bootstrap's docs do.
 				<div class="mw-account d-none d-md-block ms-auto bg-body">
 					{% if user %}
 					<div class="d-flex align-items-center gap-2 p-2">
-						<a href="{% url 'single-profile' user.id %}" class="flex-shrink-0" title="View your profile">{% include "base_avatar.html" %}</a>
+						<a href="{% url 'single-profile' user.id %}" class="flex-shrink-0" tabindex="-1" aria-hidden="true">{% include "base_avatar.html" %}</a>
 						<div class="flex-grow-1 lh-sm mw-min-w-0">
 							<a href="{% url 'single-profile' user.id %}" id="profile" class="d-block fw-semibold text-truncate link-body-emphasis" title="View your profile">{{ user.profile_name|safe }}</a>
 							<a href="{% url 'edit-profile' user.id %}" id="edit_profile" class="link-secondary">{% icon "pencil" %} Edit profile</a>
@@ -99,7 +103,7 @@ as Bootstrap's docs do.
 
 		<div class="container mw-edge">
 			<nav class="navbar navbar-expand-md p-0 mw-nav" aria-label="Main">
-				<div class="offcanvas offcanvas-start mw-drawer" tabindex="-1" id="mw-menu" aria-labelledby="mw-menu-title">
+				<div class="offcanvas offcanvas-start mw-drawer" role="dialog" tabindex="-1" id="mw-menu" aria-labelledby="mw-menu-title">
 					<div class="offcanvas-header">
 						<h2 class="offcanvas-title h5" id="mw-menu-title">Menu</h2>
 						<button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
@@ -118,7 +122,7 @@ as Bootstrap's docs do.
 							{% endif %}
 						</div>
 
-						<form class="order-md-last mb-3 mb-md-0 mw-search" role="search" action="{% url 'single-search' %}">
+						<form class="order-md-last mb-3 mb-md-0 mw-search" role="search" aria-label="Site" action="{% url 'single-search' %}">
 							<div class="input-group">
 								<input type="search" id="navbar-search-input" class="form-control" name="q" placeholder="Search" aria-label="Search"{% if content.query.q and not site_section == 'today' %} value="{{ content.query.q }}"{% endif %}>
 								{% if not content.query or site_section == 'today' %}<input type="hidden" name="defaults" value="true">{% endif %}
@@ -138,7 +142,7 @@ as Bootstrap's docs do.
 							{% endif %}
 							{% if site.menu|length > 1 %}
 							<li class="nav-item dropdown">
-								<a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown" aria-expanded="false">{% if site.subdomain_key == 'one' %}Events{% else %}{{ site.title }}{% endif %}</a>
+								<button type="button" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">{% if site.subdomain_key == 'one' %}Events{% else %}{{ site.title }}{% endif %}</button>
 								<ul class="dropdown-menu">
 									{% for menu_item in site.menu %}
 									<li><a class="dropdown-item" href="{{ menu_item.href }}"{% if menu_item.title %} title="{{ menu_item.title }}"{% endif %}>{{ menu_item.text }}</a></li>
@@ -206,7 +210,7 @@ as Bootstrap's docs do.
 		</footer>
 
 		{% if not user %}
-		<div id="modal-signin" class="modal fade" tabindex="-1" aria-labelledby="modal-signin-title" aria-hidden="true">
+		<div id="modal-signin" class="modal fade" role="dialog" tabindex="-1" aria-labelledby="modal-signin-title" aria-hidden="true">
 			<div class="modal-dialog">
 				<div class="modal-content">
 					<div class="modal-header justify-content-center position-relative mw-surround">
@@ -233,8 +237,6 @@ as Bootstrap's docs do.
 			{% csrf_token %}
 		</form>
 
-		{# jQuery stays as a safety net until every family is ported; the bs5 modules never use it. #}
-		<script src="{% static '3rd/jquery/1.10.2/jquery.min.js' %}"></script>
 		<script src="{% static '3rd/bootstrap/5.3.8/bootstrap.bundle.min.js' %}"></script>
 		<link rel="modulepreload" href="{% static 'js/bs5/color-mode.js' %}">
 		<script type="module" src="{% static 'js/bs5/base.js' %}"></script>
